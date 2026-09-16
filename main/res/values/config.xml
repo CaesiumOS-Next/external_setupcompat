@@ -26,4 +26,6 @@
     <!-- Whether to hide the footer bar when the IME is shown. -->
     <bool name="suc_footer_bar_hide_when_ime_shown">false</bool>
 
+    <bool name="setup_compat_light_navigation_bar">true</bool>
+    <bool name="setup_compat_light_status_bar">true</bool>
 </resources>
