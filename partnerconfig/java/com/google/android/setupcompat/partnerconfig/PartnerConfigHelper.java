@@ -290,7 +290,27 @@ public class PartnerConfigHelper {
    * overlay APK.
    */
   public boolean isPartnerConfigAvailable(PartnerConfig resourceConfig) {
-    return isAvailable() && resultBundle.containsKey(resourceConfig.getResourceName());
+    if (resultBundle != null && !resultBundle.isEmpty())
+      return resultBundle.containsKey(resourceConfig.getResourceName());
+    else {
+      String resType = resourceConfig.getResourceType().name().toLowerCase();
+      if (resType.equals("dimension"))
+        resType = "dimen";
+
+      int resId = mContext.getResources().getIdentifier(resourceConfig.getResourceName(), resType,
+          mContext.getPackageName());
+      if (resId == 0) {
+        return false;
+      }
+      try {
+        mContext.getResources().getValue(resId, new TypedValue(), /* resolveRefs= */ true);
+        return true;
+      } catch (NotFoundException e) {
+        Log.w(TAG, "Partner resource " + resourceConfig.getResourceName()
+            + " has no value for the current configuration");
+        return false;
+      }
+    }
   }
 
   /**
