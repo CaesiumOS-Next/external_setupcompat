@@ -290,24 +290,43 @@ public class PartnerConfigHelper {
    * overlay APK.
    */
   public boolean isPartnerConfigAvailable(PartnerConfig resourceConfig) {
-    if (resultBundle != null && !resultBundle.isEmpty())
-      return resultBundle.containsKey(resourceConfig.getResourceName());
-    else {
-      String resType = resourceConfig.getResourceType().name().toLowerCase();
-      if (resType.equals("dimension"))
-        resType = "dimen";
+    return isAvailable() && resultBundle.containsKey(resourceConfig.getResourceName());
+  }
 
-      int resId = mContext.getResources().getIdentifier(resourceConfig.getResourceName(), resType,
-          mContext.getPackageName());
+  /**
+   * Returns whether the given {@code resourceConfig} are available. This is true if setup wizard's
+   * content provider returns us a non-empty bundle, and this result bundle includes the given
+   * {@code resourceConfig} even if all the values are default, and none are customized by the
+   * overlay APK.
+   *
+   * @param context The context of client activity
+   * @param resourceConfig The {@code PartnerConfig} of target resource
+   */
+  public boolean isPartnerConfigAvailable(@NonNull Context context, PartnerConfig resourceConfig) {
+    if (resultBundle != null && !resultBundle.isEmpty()) {
+      return resultBundle.containsKey(resourceConfig.getResourceName());
+    } else {
+      String resType = resourceConfig.getResourceType().name().toLowerCase();
+      if (resType.equals("dimension")) {
+        resType = "dimen";
+      }
+
+      int resId =
+          context
+              .getResources()
+              .getIdentifier(resourceConfig.getResourceName(), resType, context.getPackageName());
       if (resId == 0) {
         return false;
       }
       try {
-        mContext.getResources().getValue(resId, new TypedValue(), /* resolveRefs= */ true);
+        context.getResources().getValue(resId, new TypedValue(), /* resolveRefs= */ true);
         return true;
       } catch (NotFoundException e) {
-        Log.w(TAG, "Partner resource " + resourceConfig.getResourceName()
-            + " has no value for the current configuration");
+        Log.w(
+            TAG,
+            "Partner resource "
+                + resourceConfig.getResourceName()
+                + " has no value for the current configuration");
         return false;
       }
     }
